@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>פלאפי בירד</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    width: 400px;
+    position: relative;
+  }
+
+  /* ===== AUTH SCREEN ===== */
+  #auth-screen {
+    background: linear-gradient(135deg, #0f3460, #16213e);
+    border-radius: 20px;
+    padding: 40px 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  #auth-screen h1 {
+    color: #ffd700;
+    font-size: 2.2em;
+    margin-bottom: 6px;
+    text-shadow: 0 0 20px rgba(255,215,0,0.5);
+  }
+
+  #auth-screen .subtitle {
+    color: #aaa;
+    font-size: 0.9em;
+    margin-bottom: 30px;
+  }
+
+  .bird-icon {
+    font-size: 3em;
+    margin-bottom: 10px;
+    animation: bounce 1s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .tab-buttons {
+    display: flex;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: bold;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.05);
+    color: #aaa;
+  }
+
+  .tab-btn.active {
+    background: #ffd700;
+    color: #1a1a2e;
+  }
+
+  .input-group {
+    margin-bottom: 15px;
+    text-align: right;
+  }
+
+  .input-group label {
+    display: block;
+    color: #aaa;
+    font-size: 0.85em;
+    margin-bottom: 5px;
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.07);
+    color: #fff;
+    font-size: 1em;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: #ffd700;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #1a1a2e;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255,215,0,0.4);
+  }
+
+  .submit-btn:active { transform: translateY(0); }
+
+  #auth-error {
+    color: #ff6b6b;
+    font-size: 0.85em;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  /* ===== GAME SCREEN ===== */
+  #game-screen { display: none; position: relative; }
+
+  #gameCanvas {
+    display: block;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    cursor: pointer;
+  }
+
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+
+  .hud-item {
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: bold;
+  }
+
+  #score-display { color: #ffd700; font-size: 1.1em; }
+
+  /* ===== OVERLAY SCREENS ===== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.75);
+    border-radius: 16px;
+    gap: 12px;
+    backdrop-filter: blur(3px);
+  }
+
+  .overlay h2 {
+    color: #ffd700;
+    font-size: 2em;
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+  }
+
+  .overlay .score-info {
+    color: #fff;
+    font-size: 1.05em;
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  .overlay .score-info span { color: #ffd700; font-weight: bold; }
+
+  .overlay-btn {
+    padding: 11px 28px;
+    border-radius: 25px;
+    border: none;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .overlay-btn:hover { transform: scale(1.05); }
+  .overlay-btn:active { transform: scale(0.98); }
+
+  .btn-play { background: #ffd700; color: #1a1a2e; }
+  .btn-logout { background: rgba(255,255,255,0.15); color: #fff; }
+
+  #start-overlay .instructions {
+    color: #ccc;
+    font-size: 0.9em;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen">
+    <div class="bird-icon">🐦</div>
+    <h1>פלאפי בירד</h1>
+    <div class="subtitle">התחבר כדי לשמור את השיא שלך</div>
+
+    <div class="tab-buttons">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">התחבר</button>
+      <button class="tab-btn" id="tab-register" onclick="switchTab('register')">הירשם</button>
+    </div>
+
+    <div class="input-group">
+      <label>שם משתמש</label>
+      <input type="text" id="username" placeholder="הכנס שם משתמש" autocomplete="username">
+    </div>
+    <div class="input-group">
+      <label>סיסמה</label>
+      <input type="password" id="password" placeholder="הכנס סיסמה" autocomplete="current-password">
+    </div>
+
+    <button class="submit-btn" id="auth-btn" onclick="handleAuth()">התחבר</button>
+    <div id="auth-error"></div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+    <div id="hud">
+      <div class="hud-item" id="user-display">👤</div>
+      <div class="hud-item" id="score-display">0</div>
+      <div class="hud-item" id="best-display">🏆 0</div>
+      <div class="hud-item" id="music-btn" onclick="toggleMusic()" style="cursor:pointer;user-select:none">🎵</div>
+    </div>
+
+    <!-- Start Overlay -->
+    <div class="overlay" id="start-overlay">
+      <div class="bird-icon">🐦</div>
+      <h2>מוכן לשחק?</h2>
+      <div class="instructions">לחץ SPACE, לחץ על המסך<br>או הקש על הציפור כדי לקפוץ</div>
+      <button class="overlay-btn btn-play" onclick="startGame()">התחל משחק</button>
+      <button class="overlay-btn btn-logout" onclick="logout()">התנתק</button>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay" id="gameover-overlay" style="display:none">
+      <h2>נגמר המשחק!</h2>
+      <div class="score-info">
+        ניקוד: <span id="final-score">0</span><br>
+        שיא אישי: <span id="final-best">0</span>
+      </div>
+      <button class="overlay-btn btn-play" onclick="startGame()">שחק שוב</button>
+      <button class="overlay-btn btn-logout" onclick="logout()">התנתק</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== STORAGE =====
+const USERS_KEY = 'flappy_users';
+const CURRENT_KEY = 'flappy_current_user';
+
+// In-memory fallback if localStorage is blocked
+let _memUsers = {};
+let _memCurrentUser = null;
+let _useLocalStorage = true;
+
+try {
+  localStorage.setItem('_test', '1');
+  localStorage.removeItem('_test');
+} catch(e) {
+  _useLocalStorage = false;
+}
+
+function getUsers() {
+  if (!_useLocalStorage) return _memUsers;
+  try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch(e) { return _memUsers; }
+}
+function saveUsers(users) {
+  _memUsers = users;
+  if (!_useLocalStorage) return;
+  try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch(e) {}
+}
+function getCurrentUser() {
+  if (!_useLocalStorage) return _memCurrentUser;
+  try { return localStorage.getItem(CURRENT_KEY); } catch(e) { return _memCurrentUser; }
+}
+function setCurrentUser(name) {
+  _memCurrentUser = name;
+  if (!_useLocalStorage) return;
+  try { localStorage.setItem(CURRENT_KEY, name); } catch(e) {}
+}
+function getUserHighScore(name) {
+  return getUsers()[name]?.highScore || 0;
+}
+function saveHighScore(name, score) {
+  const users = getUsers();
+  if (score > (users[name]?.highScore || 0)) {
+    users[name].highScore = score;
+    saveUsers(users);
+  }
+}
+
+// ===== AUTH =====
+let authMode = 'login';
+
+function switchTab(mode) {
+  authMode = mode;
+  document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+  document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+  document.getElementById('auth-btn').textContent = mode === 'login' ? 'התחבר' : 'הירשם';
+  document.getElementById('auth-error').textContent = '';
+}
+
+function handleAuth() {
+  const errorEl = document.getElementById('auth-error');
+  try {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!username || !password) {
+      errorEl.textContent = 'יש למלא שם משתמש וסיסמה';
+      return;
+    }
+
+    const users = getUsers();
+
+    if (authMode === 'register') {
+      if (users[username]) {
+        errorEl.textContent = 'שם המשתמש כבר קיים';
+        return;
+      }
+      users[username] = { password, highScore: 0 };
+      saveUsers(users);
+      setCurrentUser(username);
+      enterGame();
+    } else {
+      if (!users[username] || users[username].password !== password) {
+        errorEl.textContent = 'שם משתמש או סיסמה שגויים';
+        return;
+      }
+      setCurrentUser(username);
+      enterGame();
+    }
+  } catch(e) {
+    errorEl.textContent = 'שגיאה: ' + e.message;
+  }
+}
+
+function enterGame() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  const name = getCurrentUser();
+  document.getElementById('user-display').textContent = '👤 ' + name;
+  document.getElementById('best-display').textContent = '🏆 ' + getUserHighScore(name);
+  initCanvas();
+}
+
+function logout() {
+  localStorage.removeItem(CURRENT_KEY);
+  stopGame();
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'block';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('auth-error').textContent = '';
+  document.getElementById('start-overlay').style.display = 'flex';
+  document.getElementById('gameover-overlay').style.display = 'none';
+}
+
+// Enter on password field
+document.getElementById('password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleAuth();
+});
+document.getElementById('username').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('password').focus();
+});
+
+// ===== GAME =====
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const W = 400, H = 600;
+const GRAVITY = 0.28;
+const FLAP = -6.5;
+const PIPE_WIDTH = 60;
+const PIPE_GAP = 160;
+const PIPE_SPEED = 2.0;
+const PIPE_INTERVAL = 1900; // ms
+
+let bird, pipes, score, animId, running, lastPipeTime, gameStarted;
+
+// ===== AUDIO =====
+let audioCtx = null;
+let bgNodes = [];
+let musicOn = true;
+let bgInterval = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, vol, startTime, ctx) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  gain.gain.setValueAtTime(vol, startTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+}
+
+function soundFlap() {
+  try {
+    const ctx = getAudioCtx();
+    playTone(520, 'sine', 0.12, 0.18, ctx.currentTime, ctx);
+    playTone(680, 'sine', 0.08, 0.1, ctx.currentTime + 0.06, ctx);
+  } catch(e) {}
+}
+
+function soundScore() {
+  try {
+    const ctx = getAudioCtx();
+    playTone(880, 'sine', 0.08, 0.15, ctx.currentTime, ctx);
+    playTone(1100, 'sine', 0.1, 0.12, ctx.currentTime + 0.08, ctx);
+  } catch(e) {}
+}
+
+function soundDie() {
+  try {
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+    playTone(400, 'sawtooth', 0.15, 0.2, t, ctx);
+    playTone(280, 'sawtooth', 0.2, 0.2, t + 0.12, ctx);
+    playTone(180, 'sawtooth', 0.3, 0.2, t + 0.26, ctx);
+  } catch(e) {}
+}
+
+// רקע מוזיקלי — מנגינה פשוטה
+const MELODY = [523, 659, 784, 659, 523, 392, 440, 523];
+let melodyIdx = 0;
+
+function startBgMusic() {
+  if (!musicOn) return;
+  stopBgMusic();
+  melodyIdx = 0;
+  bgInterval = setInterval(() => {
+    if (!musicOn) return;
+    try {
+      const ctx = getAudioCtx();
+      const freq = MELODY[melodyIdx % MELODY.length];
+      playTone(freq, 'triangle', 0.28, 0.06, ctx.currentTime, ctx);
+      melodyIdx++;
+    } catch(e) {}
+  }, 320);
+}
+
+function stopBgMusic() {
+  if (bgInterval) { clearInterval(bgInterval); bgInterval = null; }
+}
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  const btn = document.getElementById('music-btn');
+  btn.textContent = musicOn ? '🎵' : '🔇';
+  if (musicOn && running) startBgMusic();
+  else stopBgMusic();
+}
+
+function initCanvas() {
+  bird = null;
+  pipes = [];
+  score = 0;
+  running = false;
+  gameStarted = false;
+  cancelAnimationFrame(animId);
+  drawIdle();
+}
+
+function stopGame() {
+  running = false;
+  cancelAnimationFrame(animId);
+  stopBgMusic();
+}
+
+function startGame() {
+  document.getElementById('start-overlay').style.display = 'none';
+  document.getElementById('gameover-overlay').style.display = 'none';
+  startBgMusic();
+
+  bird = { x: 80, y: H / 2, vy: 0, w: 34, h: 28, angle: 0 };
+  pipes = [];
+  score = 0;
+  running = true;
+  gameStarted = true;
+  lastPipeTime = performance.now();
+  updateScoreDisplay();
+  cancelAnimationFrame(animId);
+  loop(performance.now());
+}
+
+function flap() {
+  if (!running) return;
+  bird.vy = FLAP;
+  soundFlap();
+}
+
+function loop(now) {
+  if (!running) return;
+  update(now);
+  draw();
+  animId = requestAnimationFrame(loop);
+}
+
+function update(now) {
+  // Bird physics
+  bird.vy += GRAVITY;
+  bird.y += bird.vy;
+  bird.angle = Math.min(Math.max(bird.vy * 3, -25), 70);
+
+  // Ceiling
+  if (bird.y - bird.h / 2 < 0) {
+    bird.y = bird.h / 2;
+    bird.vy = 0;
+  }
+
+  // Floor collision
+  if (bird.y + bird.h / 2 >= H - 60) {
+    gameOver();
+    return;
+  }
+
+  // Spawn pipes
+  if (now - lastPipeTime > PIPE_INTERVAL) {
+    const gapY = 100 + Math.random() * (H - 60 - PIPE_GAP - 200);
+    pipes.push({ x: W, gapY, passed: false });
+    lastPipeTime = now;
+  }
+
+  // Move pipes
+  for (let i = pipes.length - 1; i >= 0; i--) {
+    const p = pipes[i];
+    p.x -= PIPE_SPEED;
+
+    // Score
+    if (!p.passed && p.x + PIPE_WIDTH < bird.x) {
+      p.passed = true;
+      score++;
+      updateScoreDisplay();
+      soundScore();
+    }
+
+    // Collision
+    const bx = bird.x - bird.w / 2 + 4;
+    const by = bird.y - bird.h / 2 + 4;
+    const bw = bird.w - 8;
+    const bh = bird.h - 8;
+
+    if (bx + bw > p.x && bx < p.x + PIPE_WIDTH) {
+      if (by < p.gapY || by + bh > p.gapY + PIPE_GAP) {
+        gameOver();
+        return;
+      }
+    }
+
+    if (p.x + PIPE_WIDTH < 0) pipes.splice(i, 1);
+  }
+}
+
+function draw() {
+  // Sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#87CEEB');
+  sky.addColorStop(1, '#b8e4f7');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Clouds (static decorative)
+  drawCloud(60, 80, 0.8);
+  drawCloud(220, 50, 1.1);
+  drawCloud(330, 110, 0.7);
+
+  // Pipes
+  for (const p of pipes) {
+    drawPipe(p);
+  }
+
+  // Ground
+  ctx.fillStyle = '#8B6914';
+  ctx.fillRect(0, H - 60, W, 60);
+  ctx.fillStyle = '#5D8A3C';
+  ctx.fillRect(0, H - 60, W, 18);
+
+  // Bird
+  drawBird();
+}
+
+function drawIdle() {
+  // Sky
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#87CEEB');
+  sky.addColorStop(1, '#b8e4f7');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+  drawCloud(60, 80, 0.8);
+  drawCloud(220, 50, 1.1);
+  drawCloud(330, 110, 0.7);
+  ctx.fillStyle = '#8B6914';
+  ctx.fillRect(0, H - 60, W, 60);
+  ctx.fillStyle = '#5D8A3C';
+  ctx.fillRect(0, H - 60, W, 18);
+}
+
+function drawCloud(x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.arc(0, 0, 20, 0, Math.PI * 2);
+  ctx.arc(22, -5, 25, 0, Math.PI * 2);
+  ctx.arc(48, 0, 18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPipe(p) {
+  const topH = p.gapY;
+  const botY = p.gapY + PIPE_GAP;
+  const botH = H - 60 - botY;
+
+  // Top pipe
+  const grad1 = ctx.createLinearGradient(p.x, 0, p.x + PIPE_WIDTH, 0);
+  grad1.addColorStop(0, '#3a7d44');
+  grad1.addColorStop(0.4, '#52b069');
+  grad1.addColorStop(1, '#2d6236');
+  ctx.fillStyle = grad1;
+  ctx.fillRect(p.x, 0, PIPE_WIDTH, topH);
+
+  // Top cap
+  ctx.fillStyle = '#3a7d44';
+  ctx.fillRect(p.x - 5, topH - 24, PIPE_WIDTH + 10, 24);
+  ctx.strokeStyle = '#2d6236';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(p.x - 5, topH - 24, PIPE_WIDTH + 10, 24);
+
+  // Bottom pipe
+  const grad2 = ctx.createLinearGradient(p.x, 0, p.x + PIPE_WIDTH, 0);
+  grad2.addColorStop(0, '#3a7d44');
+  grad2.addColorStop(0.4, '#52b069');
+  grad2.addColorStop(1, '#2d6236');
+  ctx.fillStyle = grad2;
+  ctx.fillRect(p.x, botY, PIPE_WIDTH, botH);
+
+  // Bottom cap
+  ctx.fillStyle = '#3a7d44';
+  ctx.fillRect(p.x - 5, botY, PIPE_WIDTH + 10, 24);
+  ctx.strokeStyle = '#2d6236';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(p.x - 5, botY, PIPE_WIDTH + 10, 24);
+}
+
+function drawBird() {
+  ctx.save();
+  ctx.translate(bird.x, bird.y);
+  ctx.rotate(bird.angle * Math.PI / 180);
+
+  // Body
+  ctx.fillStyle = '#FFD700';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, bird.w / 2, bird.h / 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#E6A800';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Wing
+  ctx.fillStyle = '#FFC200';
+  ctx.beginPath();
+  ctx.ellipse(-4, 4, 10, 6, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eye
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(8, -5, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#333';
+  ctx.beginPath();
+  ctx.arc(10, -5, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(11, -6.5, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Beak
+  ctx.fillStyle = '#FF8C00';
+  ctx.beginPath();
+  ctx.moveTo(14, -1);
+  ctx.lineTo(22, 1);
+  ctx.lineTo(14, 4);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function updateScoreDisplay() {
+  document.getElementById('score-display').textContent = score;
+}
+
+function gameOver() {
+  running = false;
+  cancelAnimationFrame(animId);
+  stopBgMusic();
+  soundDie();
+
+  const user = getCurrentUser();
+  const prevBest = getUserHighScore(user);
+  saveHighScore(user, score);
+  const newBest = getUserHighScore(user);
+
+  document.getElementById('best-display').textContent = '🏆 ' + newBest;
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('final-best').textContent = newBest;
+  document.getElementById('gameover-overlay').style.display = 'flex';
+}
+
+// ===== CONTROLS =====
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (running) flap();
+  }
+});
+
+canvas.addEventListener('click', () => {
+  if (running) flap();
+});
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (running) flap();
+}, { passive: false });
+
+// Auto-login if session exists
+window.addEventListener('load', () => {
+  const user = getCurrentUser();
+  if (user && getUsers()[user]) {
+    enterGame();
+  }
+});
+</script>
+</body>
+</html>
